@@ -1,5 +1,5 @@
 {
-  "release": "2.6.4",
+  "release": "2.6.5",
   "base": "2.6.0",
   "files": {
     "server.js": {
@@ -7,15 +7,15 @@
       "base260": "49f6fbbf234a6fef13ef3174e4c2b7531c2aa8953d0ea8c8fc37beebb2fae3e2"
     },
     "index.html": {
-      "sha256": "62c60329ea81d3879de288306ead58f6fa229285f8feff12e5b7eb402e77fb58",
+      "sha256": "cfc95eb1f9b71f58e9ab368945619f26d54ddd42dd1843f0ff8e6557dc92122e",
       "base260": "23d7ed25ed84ad80e5de1587767174304402e3660ce53e3073cdf15911750b50"
     },
     "package.json": {
-      "sha256": "c5060a826ef6403599154ccd6594d0aebaad9a083b3694fbdffc2fc80f658559",
+      "sha256": "d4658bae6a4a70993d7e0a6b299a066b23525a81647fd873aecf67041d43ae18",
       "base260": "46f00fe3daf650612e4434aeb01dbf4674efd66e0beb299f5c0939c9a14b7055"
     },
     "src/app.js": {
-      "sha256": "4587a081a2ee35997c4c7a7fa76fff5f4eb27a52bf40b17e4aa0d67840f4cca4",
+      "sha256": "ae19cf387a5fcfb5524377c74bd9e3d58d77d1690aed0f3a068894d506d6c211",
       "base260": "2985871b64511c996b61c0de3f0aebcd568f036b9d726a3c7dafb4a5aa7e262d"
     },
     "src/domain.js": {
@@ -31,27 +31,27 @@
       "base260": "db789e4d9a9336cde5a7d75298cd69f4489896276299d46484d2d61340302c9f"
     },
     "src/assessments.js": {
-      "sha256": "cd010718eec69d4a70807eda6fc50e39e21b4245c73a07eb2bdbf0576d75dd24",
+      "sha256": "5c813a8482b9419e51034f1e87e2442e8d0f848e0ee986f24925bbf49d8ccdf5",
       "base260": "0e60b9f175986a320763c03702d24ad990f572088ff60fe93a2ccc385228c672"
     },
     "src/assessments-domain.js": {
-      "sha256": "2cacfa9aca1497683f980993e84c5088b6e3a2ba8c7d844d262c8a4dab521a62",
+      "sha256": "5914f166fb0dc84799eb276256509653ce69be395f3aa97415bcbc122c0ab214",
       "base260": "8c31dce20abc5dce2893d89c51127dd6a43ef168895e30810bc51205d9246712"
     },
     "src/assessments-compact.js": {
-      "sha256": "1dbbd705b08be9ed1ebf8dbaffb09885bd02c702d895d40be5c18419006a4f70",
+      "sha256": "059bc8834775a749e105b74bf5c65b1a522a45c65930d94c072f8f65ff16f3cd",
       "base260": "2264f6ca047e763540e7d603e846340df9907e638ad0bcb77a81d9f8c8031177"
     },
     "backend/server.js": {
-      "sha256": "6d01f06a6aabd323c8d6ea3bd71346ba70e0fb1116310b1394bfb269099941a5",
+      "sha256": "8e601c9a7642e5f4334287b47f5326a86fbdb6ac4433c3238f2600e49e966c3b",
       "base260": "c46c58842045c876a62fb7fceff6ecc692fb66f0cf36c8627cadc5e4bcb645a4"
     },
     "backend/assessments.js": {
-      "sha256": "53e3136321439ba733807099e96d1202ca7ed4776ae8f821bc8415a96c76b784",
+      "sha256": "20929abab54e17c3507fd452a036914f897201594c6f11cbd818512c6493100c",
       "base260": "276e29f2d691a515c57448701046a91488cbe83ca7b81ee50c467f3f534b7163"
     },
     "backend/assessment-pdf.js": {
-      "sha256": "58dbffb6faa8ce347bff4101a6d0c160dd58d44e76f525a43a8cb277aef61dac",
+      "sha256": "49625ec477c0b46cdbb35c6261f61f3e574b1429a189a0bae242acf2810e5db5",
       "base260": "03f3a58eb215951f4b31968ddb3a948491f1dd8292284573b21548506c27474f"
     },
     "backend/pdf-font.js": {

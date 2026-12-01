@@ -1,5 +1,5 @@
 // Compact assessment schema v2. Local deterministic rules; legacy documents are never converted.
-export const assessmentRulesVersion='2.6.4';
+export const assessmentRulesVersion='2.6.5';
 export const muscleRows=[['pull','Traction','upper'],['push','Poussée','upper'],['grip','Préhension','upper'],['hip','Flexion de hanche','lower'],['kneeFlex','Flexion de genou','lower'],['kneeExt','Extension de genou','lower'],['ankleDorsi','Releveurs du pied','lower'],['anklePlantar','Flexion plantaire','lower']];
 export const assistanceOptions=['Aide humaine','Canne anglaise (béquille)','Canne simple','Canne tripode','Déambulateur 2 roues','Déambulateur 4 roues','Cadre de marche','Barres parallèles'];
 export const reasons=['Difficultés de compréhension ou d’exécution de la consigne','Douleur limitant l’évaluation','Fatigabilité','Refus du résident','Autre motif'];

@@ -6,7 +6,7 @@ import path from 'node:path';
 import {once} from 'node:events';
 import {createApp} from '../backend/server.js';
 import {newSession} from '../backend/auth.js';
-import {seed,createTransmission,changeStatus} from '../src/domain.js';
+import {seed,createTransmission} from '../src/domain.js';
 
 test('Topaze persists independently of Titan; concurrent duplicates require explicit confirmation',async()=>{
  const directory=mkdtempSync(path.join(tmpdir(),'infinity-topaze-'));let app=createApp({directory});
@@ -39,8 +39,17 @@ test('Topaze persists independently of Titan; concurrent duplicates require expl
  const again=await call('/api/transmissions/topaze',{id},'admin');assert.equal(again.data.revision,pointed.data.revision);assert.deepEqual(again.data.state.transmissions,pointed.data.state.transmissions);
  assert.equal(app.db.prepare("SELECT count(*) AS n FROM audit WHERE action='transmission.topaze'").get().n,1);
  // Completion keeps the pointage and still removes transmission contents.
- snap=again.data;const next={...snap.state,transmissions:snap.state.transmissions.map(row=>row.id===id?changeStatus(row,'Saisi sur Titan'):row)};
- const completed=await fetch(base+'/api/state',{method:'PUT',headers:{Origin:'http://localhost:3000','Content-Type':'application/json',Cookie:`infinity_session=${c.token}`,'X-CSRF-Token':c.csrf},body:JSON.stringify({revision:snap.revision,state:next})});assert.equal(completed.status,200);
+ const titan={id,confirmation:'TITAN'};
+ const endpoint='/api/transmissions/titan';
+ const other=again.data.state.transmissions.find(row=>row.id!==id);
+ assert.equal((await call(endpoint,{id},'secretariat')).status,400);
+ assert.equal((await call(endpoint,titan,'secretariat',false)).status,403);
+ assert.equal((await call(endpoint,{...titan,id:'absent'},'secretariat')).status,400);
+ const completed=await call(endpoint,{...titan,state:{transmissions:[]}},'secretariat');
+ assert.equal(completed.status,200);
+ assert.deepEqual(completed.data.state.transmissions.find(row=>row.id===other.id),other);
+ assert.equal((await call(endpoint,titan,'secretariat')).data.revision,completed.data.revision);
+ assert.equal(app.db.prepare("SELECT count(*) AS n FROM audit WHERE action='transmission.completedContentDeleted'").get().n,1);
  await stop();app=createApp({directory});await start();const restored=(await call('/api/state')).data.state.transmissions.find(t=>t.id===id);assert.deepEqual(restored.topaze,t.topaze);assert.equal(restored.status,'Saisi sur Titan');assert.ok(!('finalText' in restored));
  }finally{await stop();rmSync(directory,{recursive:true,force:true});}
 });

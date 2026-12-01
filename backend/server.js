@@ -11,6 +11,7 @@ import {randomUUID} from 'node:crypto';
 import {database,snapshot,audit} from './database.js';
 import {roles,hashPassword,verifyPassword,publicUser,session,newSession,digest} from './auth.js';
 import {mutation} from './mutations.js';
+import {changeStatus,statuses,titanSummary} from '../src/domain.js';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const security={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Content-Security-Policy':"default-src 'self'; style-src 'self'; script-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"};
 export function createApp({directory,origin='http://localhost:3000'}={}){
@@ -60,8 +61,8 @@ export function createApp({directory,origin='http://localhost:3000'}={}){
  }catch{if(db.isTransaction)db.exec('ROLLBACK');return json(400,{error:'Opération refusée. Aucune modification.'});}}
 
 
- // Both operations read and write under the same SQLite write lock.
- if(['/api/transmissions/create','/api/transmissions/topaze'].includes(route)&&req.method==='POST'){
+ // Transmission actions read and write under the same SQLite write lock.
+ if(['/api/transmissions/create','/api/transmissions/topaze','/api/transmissions/titan'].includes(route)&&req.method==='POST'){
  db.exec('BEGIN IMMEDIATE');try{
  const current=snapshot(db);let next,action,target;
  if(route.endsWith('/create')){
@@ -71,13 +72,23 @@ export function createApp({directory,origin='http://localhost:3000'}={}){
  }else{
  const t=current.state.transmissions.find(t=>t.id===body.id);
  if(!t)throw Error('Transmission introuvable.');
+ if(route.endsWith('/titan')){
+ if(body.confirmation!=='TITAN')throw Error('Confirmation de la saisie Titan requise.');
+ if(t.status===statuses[2]){db.exec('COMMIT');return json(200,visible(current));}
+ const summary=titanSummary(changeStatus(t,statuses[2]));
+ next={...current.state,transmissions:current.state.transmissions.map(row=>row.id===t.id?summary:row)};
+ action='transmission.completedContentDeleted';target=null;
+ }else{
  if(current.state.residents.find(r=>r.id===t.residentId)?.prescription?.status==='missing')throw Error('Pointage impossible : ordonnance manquante');
  if(t.topaze){db.exec('COMMIT');return json(200,visible(current));}
  const topaze={at:new Date().toISOString(),userId:user.id,userName:user.name};
  next={...current.state,transmissions:current.state.transmissions.map(row=>row.id===t.id?{...row,topaze}:row)};
  action='transmission.topaze';target=t.id;
  }
- db.prepare('UPDATE state SET revision=revision+1,data=? WHERE id=1').run(JSON.stringify(next));audit(db,user.id,action,target);db.exec('COMMIT');return json(200,visible(snapshot(db)));
+ }
+ db.prepare('UPDATE state SET revision=revision+1,data=? WHERE id=1').run(JSON.stringify(next));audit(db,user.id,action,target);db.exec('COMMIT');
+ if(action==='transmission.completedContentDeleted'){try{db.exec('PRAGMA wal_checkpoint(TRUNCATE)');}catch{technicalLog('checkpoint.deferred');}}
+ return json(200,visible(snapshot(db)));
  }catch(e){if(db.isTransaction)db.exec('ROLLBACK');return json(e.code==='DUPLICATE_TRANSMISSION'?409:/réservée/.test(e.message)?403:400,{error:e.message,code:e.code});}}
 
  if(route==='/api/state'&&req.method==='GET')return json(200,visible(snapshot(db)));
